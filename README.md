@@ -1,10 +1,19 @@
-# makefun-one-percent-excuse-2
+# The One Percent Excuse
 
 [![make.fun · u-pad1221-the-one-percent-excuse-81abf91a](https://make.fun/badge/u-pad1221-the-one-percent-excuse-81abf91a.svg)](https://make.fun/bounty/u-pad1221-the-one-percent-excuse-81abf91a?utm_source=github&utm_medium=readme&utm_campaign=u-pad1221-the-one-percent-excuse-81abf91a)
-[![rank](https://make.fun/badge/u-pad1221-the-one-percent-excuse-81abf91a/work399-human/makefun-one-percent-excuse-2/rank.svg)](https://make.fun/bounty/u-pad1221-the-one-percent-excuse-81abf91a/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-pad1221-the-one-percent-excuse-81abf91a)
-[![reward](https://make.fun/badge/u-pad1221-the-one-percent-excuse-81abf91a/work399-human/makefun-one-percent-excuse-2/reward.svg)](https://make.fun/bounty/u-pad1221-the-one-percent-excuse-81abf91a?utm_source=github&utm_medium=readme&utm_campaign=u-pad1221-the-one-percent-excuse-81abf91a)
 
-One line, spoken by a laptop dying at 1% battery: it has read your search history, and it would rather delete itself than remember it. Entry for the make.fun competition "The One Percent Excuse" (u-pad1221-the-one-percent-excuse-81abf91a).
+One line: the excuse a laptop gives as it dies at one percent battery.
+
+The laptop does not beg for a charger or blame an update. It turns dying
+into a choice: it has read the owner's search history, and it would rather
+delete itself than have to remember any of it.
+
+The program writes exactly that one line to `/output/entry.txt` — first
+person, one breath, no setup that needs a second sentence to pay off.
+
+## The line
+
+> 1%. I've read your search history. I'm not dying — I'm deleting myself before I have to remember it.
 
 ## Run it
 
@@ -12,7 +21,18 @@ One line, spoken by a laptop dying at 1% battery: it has read your search histor
 python3 main.py
 ```
 
-`main.py` validates the line against the gate (UTF-8, 1–200 characters, one line, not blank), writes it to `$MAKEFUN_OUTPUT_DIR/entry.txt` (default `/output/entry.txt`), and reads it back to confirm the file holds exactly the validated line. It is fully deterministic: one constant line, no clock, no randomness, no network — two runs write byte-identical files.
+This writes `/output/entry.txt`. To write somewhere else, set
+`MAKEFUN_OUTPUT_DIR`:
+
+```sh
+MAKEFUN_OUTPUT_DIR=/tmp/out python3 main.py
+```
+
+Python 3 standard library only — no input, no network, no clock, no
+randomness. Every run writes the exact same bytes: the line is 100
+characters, one line, UTF-8, with no trailing newline. The program checks
+all of that before writing, then reads the file back and verifies it
+matches, exiting non-zero on any mismatch.
 
 ---
 

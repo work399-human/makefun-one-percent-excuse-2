@@ -1,65 +1,79 @@
 #!/usr/bin/env python3
-"""The One Percent Excuse (make.fun program/v1).
+"""The One Percent Excuse — make.fun entry.
 
-Writes one line -- the excuse a laptop gives as it dies at one
-percent battery -- to $MAKEFUN_OUTPUT_DIR/entry.txt (default
-/output/entry.txt).
+Writes one line to /output/entry.txt: the excuse a laptop gives as it
+dies at one percent battery.
 
-Gate: UTF-8 text, 1-200 characters, a single line, not blank.
-Pure stdlib, no input, no network, no clock, no randomness:
-two runs write byte-identical entry.txt files.
-
-Run: python3 main.py
+Python 3 standard library only. No input, no network, no clock,
+no randomness: every run writes the exact same bytes.
 """
 
 import os
 import sys
 
-# The line, revised in-session. The laptop reframes its death as
-# a choice, not a failure: it has read the owner's search history
-# and would rather delete itself than remember it. First person,
-# one breath, and a fresh angle -- no charging cable, no
-# save-your-work, no update gag. "Read" beats "seen": a laptop
-# reads data. The em-dash turn ("not dying -- deleting myself")
-# is the joke; everything after it is the payoff.
-LINE = (
-    "1%. I've read your search history. I'm not dying — I'm "
-    "deleting myself before I have to remember it."
+OUTPUT_FILENAME = "entry.txt"
+DEFAULT_OUTPUT_DIR = "/output"
+OUTPUT_ENV_VAR = "MAKEFUN_OUTPUT_DIR"
+
+MIN_LENGTH = 1
+MAX_LENGTH = 200
+
+EXCUSE = (
+    "1%. I've read your search history. "
+    "I'm not dying \u2014 I'm deleting myself "
+    "before I have to remember it."
 )
 
 
-def output_dir() -> str:
-    """Where the entry goes: the grader's output dir, else /output."""
-    return os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+def output_path():
+    """Where the line goes: $MAKEFUN_OUTPUT_DIR, else /output."""
+    directory = os.environ.get(OUTPUT_ENV_VAR, DEFAULT_OUTPUT_DIR)
+    return os.path.join(directory, OUTPUT_FILENAME)
 
 
-def validate_line(line: str) -> str:
-    """Check the line against the gate; return it cleaned."""
-    text = line.strip()
-    if not text:
-        raise ValueError("entry line is empty")
-    if "\n" in text or "\r" in text:
-        raise ValueError("entry line must be a single line")
-    if not 1 <= len(text) <= 200:
-        raise ValueError(f"entry line is {len(text)} chars, gate wants 1-200")
-    return text
+def validate_line(line):
+    """Gate: the line must be UTF-8, 1-200 chars, one line, non-empty."""
+    if not isinstance(line, str):
+        raise ValueError("excuse must be a string")
+    line.encode("utf-8")  # raises UnicodeEncodeError if not encodable
+    if not line.strip():
+        raise ValueError("excuse must not be empty or only whitespace")
+    if "\n" in line or "\r" in line:
+        raise ValueError("excuse must be a single line")
+    if not MIN_LENGTH <= len(line) <= MAX_LENGTH:
+        raise ValueError(
+            "excuse must be %d-%d characters, got %d"
+            % (MIN_LENGTH, MAX_LENGTH, len(line))
+        )
+    return line
 
 
-def main() -> int:
-    text = validate_line(LINE)
-    out_dir = output_dir()
-    os.makedirs(out_dir, exist_ok=True)
-    target = os.path.join(out_dir, "entry.txt")
-    with open(target, "w", encoding="utf-8") as fh:
-        fh.write(text + "\n")
-    # Read it back: the file the grader scores must be exactly the
-    # validated line, one trailing newline and nothing else.
-    with open(target, "r", encoding="utf-8") as fh:
-        if fh.read() != text + "\n":
-            print("entry.txt round-trip mismatch", file=sys.stderr)
-            return 1
-    print(f"wrote {target} ({len(text)} chars)")
-    print(text)
+def write_entry(path, line):
+    """Write the single line to path, no trailing newline."""
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="") as handle:
+        handle.write(line)
+
+
+def verify_entry(path, expected):
+    """Read the file back and check it holds exactly the line we wrote."""
+    with open(path, "rb") as handle:
+        raw = handle.read()
+    actual = raw.decode("utf-8")
+    if actual != expected:
+        raise ValueError(
+            "read-back mismatch: wrote %d chars, read back %d chars"
+            % (len(expected), len(actual))
+        )
+    return len(raw)
+
+
+def main():
+    path = output_path()
+    validate_line(EXCUSE)
+    write_entry(path, EXCUSE)
+    size = verify_entry(path, EXCUSE)
+    print("wrote %s (%d characters, %d bytes)" % (path, len(EXCUSE), size))
     return 0
 
 
